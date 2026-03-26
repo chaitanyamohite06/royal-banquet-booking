@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  BRANCH_MANAGER
+  SUPER_ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentMethod {
+  STRIPE
+  UPI
+  OFFLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  phone     String?
+  password  String
+  role      UserRole @default(CUSTOMER)
+  branchId  String?  @unique
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  bookings  Booking[]
+  createdAt DateTime @default(now())
+}
+
+model Branch {
+  id            String   @id @default(cuid())
+  name          String
+  address       String
+  area          String
+  phone         String
+  email         String   @unique
+  capacity      Int
+  pricePerDay   Float
+  amenities     String[]
+  images        String[]
+  stripeAccount String? 
+  upiQrCode     String?   
+  manager       User?
+  halls         Hall[]
+  bookings      Booking[]
+  createdAt     DateTime @default(now())
+}
+
+model Hall {
+  id       String   @id @default(cuid())
+  name     String
+  capacity Int
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  branchId String
+  bookings Booking[]
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  type      String   @unique
+  basePrice Float
+  bookings  Booking[]
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  date           DateTime
+  startTime      String
+  endTime        String
+  guestCount     Int
+  totalPrice     Float
+  status         BookingStatus @default(PENDING)
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  specialReq     String?
+  customerName   String
+  customerPhone  String
+  customerEmail  String
+  isOffline      Boolean       @default(false)
+  branch         Branch        @relation(fields: [branchId], references: [id])
+  hall           Hall          @relation(fields: [hallId], references: [id])
+  event          Event         @relation(fields: [eventId], references: [id])
+  user           User          @relation(fields: [userId], references: [id])
+  branchId       String
+  hallId         String
+  eventId        String
+  userId         String
+  createdAt      DateTime      @default(now())
+}
