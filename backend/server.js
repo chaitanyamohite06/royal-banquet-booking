@@ -31,12 +31,14 @@ app.use('/api/events', eventRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/upload', uploadRoutes);
 
+// Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Royal Banquet API is running' });
+  res.json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    service: 'Royal Banquet API',
+    version: '1.0.0'
+  });
 });
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`🏰 Royal Banquet API running on port ${PORT}`);
-  console.log(`📧 Email configured for: ${process.env.EMAIL_USER}`);
-});
